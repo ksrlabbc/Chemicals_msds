@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chemical Documents</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f7fb;
+    margin: 0;
+    padding: 30px 16px;
+    color: #243247;
+}
+main {
+    max-width: 750px;
+    margin: auto;
+}
+h1 { text-align: center; }
+.subtitle {
+    text-align: center;
+    color: #64748b;
+    margin-bottom: 30px;
+}
+.section {
+    background: white;
+    padding: 22px;
+    margin: 18px 0;
+    border-radius: 14px;
+    box-shadow: 0 3px 14px #0000000d;
+}
+h2 { margin-top: 0; }
+.file {
+    display: block;
+    padding: 12px;
+    margin: 8px 0;
+    background: #f1f5f9;
+    border-radius: 8px;
+    color: #1769aa;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+.file:hover { background: #e2e8f0; }
+.status { color: #64748b; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+<h1>🧪 Chemical Documents</h1>
+<p class="subtitle">Browse and access chemical spreadsheets and Safety Data Sheets.</p>
+
+<section class="section">
+<h2>📊 Chemical Sheets</h2>
+<div id="sheet" class="status">Loading documents...</div>
+</section>
+
+<section class="section">
+<h2>📁 Safety Data Sheets (SDS)</h2>
+<div id="sds" class="status">Loading documents...</div>
+</section>
+</main>
+
+<script>
+const owner = "ksrlabbc";
+const repo = "Chemicals_msds";
+const branch = "main";
+
+async function loadDocuments() {
+    const api = `https://api.github.com/repos/${owner}/${repo}/git/trees/${branch}?recursive=1`;
+    const raw = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/`;
+
+    try {
+        const response = await fetch(api);
+        if (!response.ok) throw new Error("Could not retrieve document list.");
+
+        const data = await response.json();
+
+        for (const folder of ["sheet", "sds"]) {
+            const container = document.getElementById(folder);
+            const files = data.tree.filter(item =>
+                item.type === "blob" && item.path.startsWith(folder + "/")
+            );
+
+            container.innerHTML = "";
+
+            if (files.length === 0) {
+                container.textContent = "No files found in this folder.";
+                continue;
+            }
+
+            files.forEach(file => {
+                const link = document.createElement("a");
+                link.className = "file";
+                link.textContent = "⬇ " + file.path.substring(folder.length + 1);
+                link.href = raw + file.path.split("/").map(encodeURIComponent).join("/");
+                link.target = "_blank";
+                link.rel = "noopener";
+                container.appendChild(link);
+            });
+        }
+    } catch (error) {
+        document.getElementById("sheet").textContent = error.message;
+        document.getElementById("sds").textContent = error.message;
+    }
+}
+
+loadDocuments();
+</script>
+</body>
+</html>
