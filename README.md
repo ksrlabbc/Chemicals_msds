@@ -1,19 +1,26 @@
 # Chemicals_msds
 
-Public repository for sharing research folders and spreadsheets.
+Public repository for chemical spreadsheets and
+Safety Data Sheets (SDS).
 
-## Repository contents
+## Repository Structure
 
-- `uploaded_folder/` : Uploaded research folder
-- `sheets/` : Excel and CSV spreadsheets
-- `qr_codes/` : Individual QR codes for spreadsheets
+| Directory | Contents |
+|---|---|
+| sheet/ | Chemical spreadsheets |
+| qr/ | QR code images |
+| sds/ | Safety Data Sheets |
+| code/ | Python scripts and Colab notebooks |
 
-## Spreadsheet access
+## Repository Access
 
-- [chemical_list_updated.xlsx](https://github.com/ksrlabbc/Chemicals_msds/blob/main/sheets/chemical_list_updated.xlsx)
-  - QR code: `1_chemical_list_updated_QR.png`
+https://github.com/ksrlabbc/Chemicals_msds
 
-## Access
+## QR Code
 
-This repository is public. Anyone with the repository link
-can view its contents.
+Scan the QR code inside the qr/ directory
+to access this public repository.
+
+## Usage
+
+All files are publicly accessible.
