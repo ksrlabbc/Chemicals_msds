@@ -1,9 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chemical Documents</title>
+<title>Chemical Documents | Rajan Lab</title>
+
 <style>
 body {
     font-family: Arial, sans-serif;
@@ -12,9 +14,21 @@ body {
     padding: 30px 16px;
     color: #243247;
 }
-main { max-width: 750px; margin: auto; }
-h1, .subtitle { text-align: center; }
-.subtitle { color: #64748b; margin-bottom: 30px; }
+
+main {
+    max-width: 750px;
+    margin: auto;
+}
+
+h1, .subtitle {
+    text-align: center;
+}
+
+.subtitle {
+    color: #64748b;
+    margin-bottom: 30px;
+}
+
 .section {
     background: white;
     padding: 22px;
@@ -22,6 +36,30 @@ h1, .subtitle { text-align: center; }
     border-radius: 14px;
     box-shadow: 0 3px 14px #0000000d;
 }
+
+/* Chemical Safety */
+.safety {
+    background: #fffafa;
+    border: 2px solid #c65a50;
+    border-left: 6px solid #c0392b;
+}
+
+.safety h2 {
+    color: #a93226;
+    margin-top: 0;
+}
+
+.safety h3 {
+    color: #c0392b;
+    font-size: 18px;
+    line-height: 1.5;
+}
+
+.safety p {
+    line-height: 1.7;
+    text-align: justify;
+}
+
 .file {
     display: block;
     padding: 12px;
@@ -32,33 +70,93 @@ h1, .subtitle { text-align: center; }
     text-decoration: none;
     overflow-wrap: anywhere;
 }
-.file:hover { background: #e2e8f0; }
-.status { color: #64748b; font-size: 14px; }
-.qr { text-align: center; }
-.qr img { width: 220px; max-width: 100%; }
+
+.file:hover {
+    background: #e2e8f0;
+}
+
+.status {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.qr {
+    text-align: center;
+}
+
+.qr img {
+    width: 220px;
+    max-width: 100%;
+}
 </style>
 </head>
+
 <body>
 <main>
+
 <h1>🧪 Chemical Documents</h1>
-<p class="subtitle">Access chemical spreadsheets and Safety Data Sheets.</p>
 
+<p class="subtitle">
+Access chemical spreadsheets and Safety Data Sheets.
+</p>
+
+<!-- CHEMICAL SAFETY -->
+<section class="section safety">
+
+<h2>⚠️ Chemical Safety</h2>
+
+<h3>READ THE MSDS BEFORE EVERY USE</h3>
+
+<p>
+Everyone working in Rajan Lab must read the Material Safety Data Sheet
+(MSDS), also called the Safety Data Sheet (SDS),
+<strong>before every use of a chemical</strong>, even if they have used
+it before.
+</p>
+
+<p>
+Scan the QR code on the lab’s chemical storage label to access the
+safety data sheets. Check that the sheet matches the product and
+concentration you intend to use.
+</p>
+
+<p>
+Review its hazards, required protective equipment, handling and
+storage precautions, first-aid measures, and spill response instructions.
+</p>
+
+</section>
+
+<!-- CHEMICAL SHEETS -->
 <section class="section">
+
 <h2>📊 Chemical Sheets</h2>
+
 <div id="sheet" class="status">Loading documents...</div>
+
 </section>
 
+<!-- SAFETY DATA SHEETS -->
 <section class="section">
+
 <h2>📁 Safety Data Sheets (SDS)</h2>
+
 <div id="sds" class="status">Loading documents...</div>
+
 </section>
 
+<!-- QR CODE -->
 <section class="section qr">
+
 <h2>Scan QR Code</h2>
+
 <p>Scan to access the Chemical Documents portal.</p>
+
 <img src="qr/Chemical_Documents_QR.png"
      alt="QR code for Chemical Documents webpage">
+
 </section>
+
 </main>
 
 <script>
@@ -67,19 +165,26 @@ const repo = "Chemicals_msds";
 const branch = "main";
 
 async function loadDocuments() {
+
     const api = `https://api.github.com/repos/${owner}/${repo}/git/trees/${branch}?recursive=1`;
     const raw = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/`;
 
     try {
         const response = await fetch(api);
-        if (!response.ok) throw new Error("Could not retrieve document list.");
+
+        if (!response.ok) {
+            throw new Error("Could not retrieve document list.");
+        }
 
         const data = await response.json();
 
         for (const folder of ["sheet", "sds"]) {
+
             const container = document.getElementById(folder);
+
             const files = data.tree.filter(item =>
-                item.type === "blob" && item.path.startsWith(folder + "/")
+                item.type === "blob" &&
+                item.path.startsWith(folder + "/")
             );
 
             container.innerHTML = "";
@@ -90,21 +195,37 @@ async function loadDocuments() {
             }
 
             files.forEach(file => {
+
                 const link = document.createElement("a");
+
                 link.className = "file";
-                link.textContent = "⬇ " + file.path.substring(folder.length + 1);
-                link.href = raw + file.path.split("/").map(encodeURIComponent).join("/");
+
+                link.textContent =
+                    "⬇ " + file.path.substring(folder.length + 1);
+
+                link.href = raw + file.path
+                    .split("/")
+                    .map(encodeURIComponent)
+                    .join("/");
+
                 link.target = "_blank";
                 link.rel = "noopener";
+
                 container.appendChild(link);
+
             });
         }
+
     } catch (error) {
+
         document.getElementById("sheet").textContent = error.message;
         document.getElementById("sds").textContent = error.message;
+
     }
 }
+
 loadDocuments();
 </script>
+
 </body>
 </html>
